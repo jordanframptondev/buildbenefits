@@ -1,0 +1,68 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 24px);
+  margin-top: 50px;
+}
+.email {
+  color: var(--aqua-light);
+  font-size: clamp(24px, 5.2vw, 76px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat;
+  transition: background-size 0.9s var(--ease);
+}
+.email:hover {
+  background-size: 100% 3px;
+}
+.copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5vw, 70px);
+  aspect-ratio: 1;
+  border-radius: 10px;
+  color: var(--aqua-light);
+  transition: background-color 0.3s, color 0.3s;
+}
+.copy:hover {
+  background: var(--ink-raised);
+  color: var(--white);
+}
+.copy svg {
+  grid-area: 1 / 1;
+  width: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.3s, transform 0.5s var(--ease);
+}
+.check,
+.copy[data-copied="true"] .pages {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.copy[data-copied="true"] .check {
+  opacity: 1;
+  transform: none;
+}
+.message {
+  min-height: 1.6em;
+  margin-top: 12px;
+  color: var(--aqua-light);
+  font-size: 16px;
+}
+
+@media (max-width: 350px) {
+  .row {
+    gap: 8px;
+  }
+  .email {
+    font-size: 21px;
+  }
+}

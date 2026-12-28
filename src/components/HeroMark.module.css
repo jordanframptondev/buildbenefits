@@ -1,0 +1,29 @@
+.mark {
+  display: block;
+  fill: none;
+  stroke-width: 2.4;
+}
+.front {
+  stroke: var(--ink);
+}
+.back {
+  stroke: var(--aqua);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front,
+  .back {
+    stroke-dasharray: 1;
+    animation: draw 2s 0.25s cubic-bezier(0.6, 0.05, 0.2, 1) both;
+  }
+  .back {
+    animation-delay: 0.7s;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
