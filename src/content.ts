@@ -6,13 +6,22 @@ export const site = {
   description:
     "Self-funded health plans are complex. Build Benefits is the consultant that helps employers navigate theirs, from plan documents to claims.",
   status: "Full site coming soon",
-  tagline: "Self-funded health plan consulting. Full site coming soon.",
+  // One entry per line. The logo files use it too, so run `npm run logos` after changing it.
+  tagline: ["Self administered health plans", "made easy...from scratch"],
   contactLabel: "Contact",
 };
 
 export const hero = {
   // One entry per line.
-  headline: ["Build a health", "plan around", "your people."],
+  headline: ["Think Differently", "about Health", "Insurance Benefits"],
+  // Words with `stress` are set in italics.
+  subhead: [
+    { text: "Build a custom health plan " },
+    { text: "for", stress: true },
+    { text: " your people, with " },
+    { text: "your", stress: true },
+    { text: " people." },
+  ],
   intro:
     "Self-funded health plans are complex. Build Benefits is the consultant that helps you navigate yours, from plan documents to claims. Our full site is on the way.",
 };
@@ -65,7 +74,12 @@ export const contact = {
     "Whether you’re moving to self-funding or want more from the plan you have, start with an email. It goes straight to our consultant.",
   email: "tamiheber@gmail.com",
   subject: "Build Benefits inquiry",
+  emailLabel: "Email Build Benefits",
+  dialogHeading: "Send us an email",
+  dialogHelp: "Copy our address, or open a new message in your email app.",
   copyLabel: "Copy email address",
-  copied: "Email address copied",
+  copied: "Copied",
   copyBlocked: "Copying is blocked in this browser. Select the address to copy it.",
+  openApp: "Open email app",
+  closeLabel: "Close",
 };

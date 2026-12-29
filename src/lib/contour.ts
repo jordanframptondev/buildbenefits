@@ -1,7 +1,7 @@
 /** Outline of the logo's B, pushed out by `offset` units. The curves stay concentric. */
 export function contour(offset: number): string {
   const radius = 3 + offset;
-  const [x1, y1, x2, y2] = [6.6, 3, 7.2, 9]; // centres of the two bowls
+  const [x1, y1, x2, y2] = [4.98, 3, 5.5, 9]; // centres of the two bowls
   const [dx, dy] = [x2 - x1, y2 - y1];
   const distance = Math.hypot(dx, dy);
   const reach = Math.sqrt(Math.max(0, radius ** 2 - distance ** 2 / 4));

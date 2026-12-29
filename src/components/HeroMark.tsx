@@ -1,7 +1,7 @@
 import styles from "./HeroMark.module.css";
 
-const B = "M0 6H7.2a3 3 0 0 1 0 6H0V0H6.6a3 3 0 0 1 0 6H5";
-const OFFSET = "translate(4.8 3)";
+const B = "M0 6H5.5a3 3 0 0 1 0 6H0V0H4.98a3 3 0 0 1 0 6H4";
+const OFFSET = "translate(4.27 3.61)";
 
 /**
  * The symbol, drawn on by CSS when the page loads. It uses strokes so they can be drawn;
@@ -9,24 +9,25 @@ const OFFSET = "translate(4.8 3)";
  */
 export function HeroMark({ className }: { className?: string }) {
   return (
-    <svg className={`${styles.mark} ${className ?? ""}`} viewBox="-1.2 -1.2 17.4 17.4" aria-hidden="true">
+    <svg className={`${styles.mark} ${className ?? ""}`} viewBox="-.92 -.92 14.61 17.45" aria-hidden="true">
       <defs>
-        <clipPath id="mark-front-crossings">
-          <path d="M2.4 10.2h4.8v3.6H2.4z" />
+        {/* The front B passes under only at its foot. */}
+        <clipPath id="mark-foot">
+          <path d="M2 10H5.79V14H2z" />
         </clipPath>
-        <clipPath id="mark-back-crossings">
-          <path d="M2.4 4.2h4.8v3.6H2.4zM6.6 .6h5.4v4.8H6.6zM7.2 6.6h5.4v4.8H7.2z" />
+        <clipPath id="mark-elsewhere">
+          <path clipRule="evenodd" d="M-3-3h24v24H-3zM2 10.48H5.19V14H2z" />
         </clipPath>
         <mask id="mark-front" maskUnits="userSpaceOnUse" x="-3" y="-3" width="24" height="24">
           <path fill="#fff" d="M-3-3h24v24H-3z" />
-          <g clipPath="url(#mark-front-crossings)">
-            <path d={B} transform={OFFSET} fill="none" stroke="#000" strokeWidth="3.6" />
+          <g clipPath="url(#mark-foot)">
+            <path d={B} transform={OFFSET} fill="none" stroke="#000" strokeWidth="3.04" />
           </g>
         </mask>
         <mask id="mark-back" maskUnits="userSpaceOnUse" x="-3" y="-3" width="24" height="24">
           <path fill="#fff" d="M-3-3h24v24H-3z" />
-          <g clipPath="url(#mark-back-crossings)">
-            <path d={B} fill="none" stroke="#000" strokeWidth="3.6" />
+          <g clipPath="url(#mark-elsewhere)">
+            <path d={B} fill="none" stroke="#000" strokeWidth="3.04" />
           </g>
         </mask>
       </defs>

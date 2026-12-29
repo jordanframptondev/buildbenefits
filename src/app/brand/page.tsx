@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { COLORS, contrast } from "@/brand-colors";
 import { ContourLines } from "@/components/ContourLines";
 import { Lockup } from "@/components/Lockup";
-import { MARK, MARK_VIEWBOX } from "@/components/logo-paths";
+import { SYMBOL } from "@/components/logo-paths";
 import styles from "./brand.module.css";
 
 export const metadata: Metadata = {
@@ -17,32 +17,31 @@ const layouts = [
   { id: "symbol", name: "Symbol only", use: "For small spaces where the name is already nearby.", ratio: "tall" },
 ];
 const versions = [
-  { id: "color", name: "Full color", dark: false },
-  { id: "reversed", name: "Reversed", dark: true },
-  { id: "ink", name: "All navy", dark: false },
-  { id: "white", name: "All white", dark: true },
+  { id: "color", name: "Full color", on: "white" },
+  { id: "ice", name: "On icy blue", on: "ice" },
+  { id: "ink", name: "All navy", on: "white" },
+  { id: "white", name: "All white", on: "ink" },
 ];
 const colors = [
-  { name: "Ink", hex: COLORS.ink, use: "Text, buttons and the darkest panels", dark: true },
-  { name: "Aqua", hex: COLORS.aqua, use: "Panels and the second B. Never text on white", dark: false },
-  { name: "Light aqua", hex: COLORS.aquaLight, use: "Links and icons on Ink", dark: false },
-  { name: "Deep aqua", hex: COLORS.aquaDeep, use: "Small labels and button hover", dark: true },
-  { name: "Slate", hex: COLORS.slate, use: "Secondary text", dark: true },
-  { name: "Pale", hex: COLORS.pale, use: "Light panels", dark: false },
-  { name: "White", hex: COLORS.white, use: "Page background and text on Ink", dark: false },
+  { name: "Navy", hex: COLORS.ink, use: "Headlines, buttons and the darkest bands", dark: true },
+  { name: "Icy blue", hex: COLORS.ice, use: "The banner, bands and the logo tile. Never text on white", dark: false },
+  { name: "Charcoal", hex: COLORS.charcoal, use: "Reading text", dark: true },
+  { name: "Slate", hex: COLORS.slate, use: "The back B and small labels on white", dark: true },
+  { name: "Pale", hex: COLORS.pale, use: "Light bands", dark: false },
+  { name: "White", hex: COLORS.white, use: "Page background, the front B and text on Navy", dark: false },
 ];
 const pairs = [
-  { text: COLORS.ink, on: COLORS.white, name: "Ink on White" },
-  { text: COLORS.ink, on: COLORS.aqua, name: "Ink on Aqua" },
-  { text: COLORS.aquaLight, on: COLORS.ink, name: "Light aqua on Ink" },
-  { text: COLORS.slate, on: COLORS.pale, name: "Slate on Pale" },
-  { text: COLORS.aquaDeep, on: COLORS.pale, name: "Deep aqua on Pale" },
+  { text: COLORS.ink, on: COLORS.white, name: "Navy on White" },
+  { text: COLORS.ink, on: COLORS.ice, name: "Navy on Icy blue" },
+  { text: COLORS.ice, on: COLORS.ink, name: "Icy blue on Navy" },
+  { text: COLORS.charcoal, on: COLORS.ice, name: "Charcoal on Icy blue" },
+  { text: COLORS.slate, on: COLORS.white, name: "Slate on White" },
 ];
 const donts = [
   "Don’t change the colors or add new ones to the logo.",
   "Don’t stretch, tilt or outline it.",
   "Don’t add shadows, gradients or textures.",
-  "Don’t put the full color logo on Aqua or on a busy photo. Use all navy or all white.",
+  "Don’t put the full color logo on Icy blue, where BENEFITS disappears. Use the version made for it.",
   "Don’t retype the name in another font.",
 ];
 const voice = [
@@ -61,6 +60,17 @@ const terms = [
   "ERISA",
 ];
 
+/** The symbol on its tile. */
+function Tile() {
+  return (
+    <>
+      <path fill="var(--ice)" d={SYMBOL.paths.tile} />
+      <path fill="var(--white)" d={SYMBOL.paths.front} />
+      <path fill="var(--slate)" d={SYMBOL.paths.back} />
+    </>
+  );
+}
+
 export default function Brand() {
   return (
     <main className={styles.main}>
@@ -70,12 +80,11 @@ export default function Brand() {
         <p>How Build Benefits looks and sounds. Use it for the website, documents, slides and anything printed.</p>
       </header>
 
-      <section className="panel" id="logo">
+      <section className="band" id="logo">
         <div className="wrap">
           <h2>Logo</h2>
           <p className={styles.lead}>
-            Two Bs, woven together: the employer and the plan. The shapes are solid, the strokes are heavy and every gap
-            is the same width.
+            Two Bs, woven together on an icy blue tile, beside BUILD BENEFITS in capitals and the tagline.
           </p>
           {layouts.map((layout) => (
             <div key={layout.id} className={styles.layout}>
@@ -88,7 +97,7 @@ export default function Brand() {
                   const file = `/logo/${layout.id}-${version.id}`;
                   return (
                     <li key={version.id}>
-                      <div className={styles.sample} data-dark={version.dark} data-ratio={layout.ratio}>
+                      <div className={styles.sample} data-on={version.on} data-ratio={layout.ratio}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- plain SVG, nothing to optimise */}
                         <img src={`${file}.svg`} alt={`${layout.name}, ${version.name.toLowerCase()}`} />
                       </div>
@@ -116,11 +125,9 @@ export default function Brand() {
               <h3>Clear space</h3>
               <p>Keep a margin around the logo at least twice as wide as the B’s upright stroke.</p>
               <div className={styles.clear}>
-                <svg viewBox="-4.8 -4.8 27 27" aria-hidden="true">
-                  <path d="M-4.7-4.7h26.8v26.8H-4.7z" className={styles.guide} />
-                  <path d="M0 0h17.4v17.4H0z" className={styles.guide} />
-                  <path fill="var(--ink)" d={MARK.front} />
-                  <path fill="var(--aqua)" d={MARK.back} />
+                <svg viewBox="-60 -60 483 483" aria-hidden="true">
+                  <path d="M-58-58h479v479H-58z" className={styles.guide} />
+                  <Tile />
                 </svg>
               </div>
             </div>
@@ -129,9 +136,8 @@ export default function Brand() {
               <p>On screen, 100 pixels wide with the name or 24 pixels for the symbol. In print, 1 inch or a quarter inch.</p>
               <div className={styles.smallest}>
                 <Lockup className={styles.min} />
-                <svg className={styles.minSymbol} viewBox={MARK_VIEWBOX} aria-hidden="true">
-                  <path fill="var(--ink)" d={MARK.front} />
-                  <path fill="var(--aqua)" d={MARK.back} />
+                <svg className={styles.minSymbol} viewBox={SYMBOL.viewBox} aria-hidden="true">
+                  <Tile />
                 </svg>
               </div>
             </div>
@@ -147,10 +153,10 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="colors">
+      <section className="band" id="colors">
         <div className="wrap">
           <h2>Colors</h2>
-          <p className={styles.lead}>Navy and white do most of the work. Aqua is the color people should remember.</p>
+          <p className={styles.lead}>Navy and white do most of the work. Icy blue is the color people should remember.</p>
           <ul className={styles.swatches}>
             {colors.map(({ name, hex, use, dark }) => (
               <li key={hex} style={{ background: hex }} data-dark={dark}>
@@ -162,8 +168,8 @@ export default function Brand() {
           </ul>
           <h3 className={styles.sub}>Text that is easy to read</h3>
           <p className={styles.lead}>
-            These pairs all pass the 4.5 to 1 accessibility minimum. Aqua on white is only{" "}
-            {contrast(COLORS.aqua, COLORS.white).toFixed(1)} to 1, so never use it for words.
+            These pairs all pass the 4.5 to 1 accessibility minimum. Icy blue on white is only{" "}
+            {contrast(COLORS.ice, COLORS.white).toFixed(1)} to 1, so never use it for words.
           </p>
           <ul className={styles.pairs}>
             {pairs.map(({ text, on, name }) => (
@@ -175,17 +181,17 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="type">
+      <section className="band" id="type">
         <div className="wrap">
           <h2>Type</h2>
           <p className={styles.lead}>
-            Albert Sans for everything. It is free from Google Fonts. In email and Office documents, use Arial if it isn’t
+            Montserrat for everything. It is the closest free match to the logo’s lettering. Get it from Google Fonts. In email and Office documents, use Arial if it isn’t
             installed.
           </p>
           <dl className={styles.type}>
             <div>
-              <dt>Headline. Bold, tight spacing</dt>
-              <dd className={styles.display}>Build a health plan around your people.</dd>
+              <dt>Headline. Extra bold, tight spacing</dt>
+              <dd className={styles.display}>Think Differently about Health Insurance Benefits</dd>
             </div>
             <div>
               <dt>Statement. Semibold</dt>
@@ -199,25 +205,25 @@ export default function Brand() {
               </dd>
             </div>
             <div>
-              <dt>Label. Semibold, Deep aqua</dt>
+              <dt>Label. Semibold, Slate</dt>
               <dd className={styles.label}>How we help</dd>
             </div>
           </dl>
         </div>
       </section>
 
-      <section className="panel" id="style">
+      <section className="band" id="style">
         <div className="wrap">
           <h2>Style</h2>
           <div className={styles.styleGrid}>
             <div>
-              <div className={styles.demo} data-kind="panels" aria-hidden="true">
+              <div className={styles.demo} data-kind="bands" aria-hidden="true">
                 <i />
                 <i />
                 <i />
               </div>
-              <h3>Rounded panels</h3>
-              <p>Group each idea in its own panel, with thin white gaps between them. One color per panel.</p>
+              <h3>Flat bands</h3>
+              <p>Give each idea its own band across the whole page. One color per band.</p>
             </div>
             <div>
               <div className={styles.demo} data-kind="lines">
@@ -231,7 +237,7 @@ export default function Brand() {
                 <span className="button">Contact</span>
               </div>
               <h3>Buttons</h3>
-              <p>Navy, with one or two plain words. One main action per page.</p>
+              <p>Navy, with a few plain words. They lift a little under the pointer. Add an icon only when it helps, like the envelope for email.</p>
             </div>
           </div>
           <p className={styles.note}>
@@ -241,7 +247,7 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="voice">
+      <section className="band" id="voice">
         <div className="wrap">
           <h2>Voice</h2>
           <p className={styles.lead}>

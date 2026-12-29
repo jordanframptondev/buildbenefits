@@ -16,7 +16,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@fontsource/albert-sans": "^5.1.1",
+    "@fontsource/montserrat": "^5.3.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^20",
     "@types/react": "^19",

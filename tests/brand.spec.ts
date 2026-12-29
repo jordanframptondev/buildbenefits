@@ -9,7 +9,7 @@ test("the brand guide is hidden from search engines, the home page is not", asyn
 
 test("every brand color is listed", async ({ page }) => {
   await page.goto("/brand");
-  for (const hex of ["#0E2342", "#6FBFCB", "#8CCDD6", "#1C6F80", "#52627A", "#EEF4F7", "#FFFFFF"]) {
+  for (const hex of ["#0F1F4B", "#B5D8DF", "#2D3748", "#64748B", "#F0F8F9", "#FFFFFF"]) {
     await expect(page.getByText(hex, { exact: true })).toBeVisible();
   }
 });
@@ -18,7 +18,7 @@ test("the listed colors match the ones the site uses", async ({ page }) => {
   await page.goto("/brand");
   const tokens = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
-    return ["ink", "aqua", "aqua-light", "aqua-deep", "slate", "pale", "white"].map((name) =>
+    return ["ink", "ice", "charcoal", "slate", "pale", "white"].map((name) =>
       style.getPropertyValue(`--${name}`).trim().toUpperCase().replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3"),
     );
   });
@@ -56,3 +56,14 @@ for (const width of [320, 768, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test("brand guide sections run the full width with square corners", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto("/brand");
+  const sections = await page.locator("main > section").all();
+  expect(sections).toHaveLength(5);
+  for (const section of sections) {
+    await expect(section).toHaveCSS("border-radius", "0px");
+    expect(await section.evaluate((s) => s.getBoundingClientRect().width)).toBe(1440);
+  }
+});

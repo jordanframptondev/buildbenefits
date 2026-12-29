@@ -3,12 +3,11 @@
  * The site's CSS uses the matching tokens in globals.css; a test keeps the two the same.
  */
 export const COLORS = {
-  ink: "#0E2342",
-  aqua: "#6FBFCB",
-  aquaLight: "#8CCDD6",
-  aquaDeep: "#1C6F80",
-  slate: "#52627A",
-  pale: "#EEF4F7",
+  ink: "#0F1F4B",
+  ice: "#B5D8DF",
+  charcoal: "#2D3748",
+  slate: "#64748B",
+  pale: "#F0F8F9",
   white: "#FFFFFF",
 };
 

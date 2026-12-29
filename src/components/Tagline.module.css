@@ -1,0 +1,10 @@
+.tagline {
+  color: var(--charcoal);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.tagline em {
+  display: block;
+  font-weight: 600;
+}
