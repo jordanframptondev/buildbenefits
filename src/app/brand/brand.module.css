@@ -1,5 +1,7 @@
 .main > section {
-  padding-block: clamp(56px, 7vw, 104px);
+  padding-block: clamp(64px, 8vw, 120px);
+}
+.main > section:nth-of-type(odd) {
   background: var(--pale);
 }
 .main > header {
@@ -179,6 +181,7 @@
 }
 .pairs {
   margin-top: 24px;
+  border: 1px solid var(--line);
   border-radius: 18px;
   overflow: hidden;
 }
@@ -264,6 +267,7 @@
 }
 .demo[data-kind="button"] {
   place-items: center;
+  background: var(--pale);
 }
 .lines {
   --fade: linear-gradient(90deg, transparent 34%, #000 70%);

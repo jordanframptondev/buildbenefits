@@ -23,11 +23,11 @@ const versions = [
   { id: "white", name: "All white", on: "ink" },
 ];
 const colors = [
-  { name: "Navy", hex: COLORS.ink, use: "Headlines, buttons and the darkest panels", dark: true },
-  { name: "Icy blue", hex: COLORS.ice, use: "The banner, panels and the logo tile. Never text on white", dark: false },
-  { name: "Charcoal", hex: COLORS.charcoal, use: "Reading text and button hover", dark: true },
+  { name: "Navy", hex: COLORS.ink, use: "Headlines, buttons and the darkest bands", dark: true },
+  { name: "Icy blue", hex: COLORS.ice, use: "The banner, bands and the logo tile. Never text on white", dark: false },
+  { name: "Charcoal", hex: COLORS.charcoal, use: "Reading text", dark: true },
   { name: "Slate", hex: COLORS.slate, use: "The back B and small labels on white", dark: true },
-  { name: "Pale", hex: COLORS.pale, use: "Light panels", dark: false },
+  { name: "Pale", hex: COLORS.pale, use: "Light bands", dark: false },
   { name: "White", hex: COLORS.white, use: "Page background, the front B and text on Navy", dark: false },
 ];
 const pairs = [
@@ -80,7 +80,7 @@ export default function Brand() {
         <p>How Build Benefits looks and sounds. Use it for the website, documents, slides and anything printed.</p>
       </header>
 
-      <section className="panel" id="logo">
+      <section className="band" id="logo">
         <div className="wrap">
           <h2>Logo</h2>
           <p className={styles.lead}>
@@ -153,7 +153,7 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="colors">
+      <section className="band" id="colors">
         <div className="wrap">
           <h2>Colors</h2>
           <p className={styles.lead}>Navy and white do most of the work. Icy blue is the color people should remember.</p>
@@ -181,7 +181,7 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="type">
+      <section className="band" id="type">
         <div className="wrap">
           <h2>Type</h2>
           <p className={styles.lead}>
@@ -212,12 +212,12 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="style">
+      <section className="band" id="style">
         <div className="wrap">
           <h2>Style</h2>
           <div className={styles.styleGrid}>
             <div>
-              <div className={styles.demo} data-kind="panels" aria-hidden="true">
+              <div className={styles.demo} data-kind="bands" aria-hidden="true">
                 <i />
                 <i />
                 <i />
@@ -237,7 +237,7 @@ export default function Brand() {
                 <span className="button">Contact</span>
               </div>
               <h3>Buttons</h3>
-              <p>Navy, with one or two plain words. One main action per page.</p>
+              <p>Navy, with a few plain words. They lift a little under the pointer. Add an icon only when it helps, like the envelope for email.</p>
             </div>
           </div>
           <p className={styles.note}>
@@ -247,7 +247,7 @@ export default function Brand() {
         </div>
       </section>
 
-      <section className="panel" id="voice">
+      <section className="band" id="voice">
         <div className="wrap">
           <h2>Voice</h2>
           <p className={styles.lead}>

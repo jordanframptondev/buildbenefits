@@ -1,4 +1,5 @@
 import { ContourLines } from "@/components/ContourLines";
+import { EmailButton } from "@/components/EmailButton";
 import { Header } from "@/components/Header";
 import { HeroMark } from "@/components/HeroMark";
 import { Lockup } from "@/components/Lockup";
@@ -80,12 +81,7 @@ export default function Home() {
             <Reveal className={styles.contactIntro}>
               <NoBreak>{contact.intro}</NoBreak>
             </Reveal>
-            <a
-              className={`button ${styles.email}`}
-              href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.subject)}`}
-            >
-              {contact.emailLabel}
-            </a>
+            <EmailButton className={styles.email} />
           </div>
         </section>
       </main>

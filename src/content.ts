@@ -75,4 +75,11 @@ export const contact = {
   email: "tamiheber@gmail.com",
   subject: "Build Benefits inquiry",
   emailLabel: "Email Build Benefits",
+  dialogHeading: "Send us an email",
+  dialogHelp: "Copy our address, or open a new message in your email app.",
+  copyLabel: "Copy email address",
+  copied: "Copied",
+  copyBlocked: "Copying is blocked in this browser. Select the address to copy it.",
+  openApp: "Open email app",
+  closeLabel: "Close",
 };

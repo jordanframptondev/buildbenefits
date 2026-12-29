@@ -250,14 +250,13 @@
     min-height: 0;
     padding: 40px 24px 52px;
   }
+  /* The header's logo is right above, so the banner only adds the tagline. */
   .tile {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 22px;
     justify-items: start;
-    padding: 14px 24px 30px;
+    padding: 2px 24px 24px;
   }
   .mark {
-    width: min(26vw, 150px);
+    display: none;
   }
   .heroTagline {
     display: block;

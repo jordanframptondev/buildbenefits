@@ -56,3 +56,14 @@ for (const width of [320, 768, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test("brand guide sections run the full width with square corners", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto("/brand");
+  const sections = await page.locator("main > section").all();
+  expect(sections).toHaveLength(5);
+  for (const section of sections) {
+    await expect(section).toHaveCSS("border-radius", "0px");
+    expect(await section.evaluate((s) => s.getBoundingClientRect().width)).toBe(1440);
+  }
+});
