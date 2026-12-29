@@ -82,6 +82,10 @@ button {
   position: relative;
   overflow: hidden;
 }
+/* Keeps text above the contour lines. */
+.band > .wrap {
+  position: relative;
+}
 .panel {
   position: relative;
   margin: 0 var(--gutter) var(--gutter);

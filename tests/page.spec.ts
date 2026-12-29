@@ -60,6 +60,13 @@ test("the email button opens a new message, and the address is not printed on th
   await expect(page.locator("body")).not.toContainText(EMAIL);
 });
 
+test("text sits above the decorative lines", async ({ page }) => {
+  await page.goto("/");
+  for (const wrap of await page.locator("main section > .wrap").all()) {
+    await expect(wrap).toHaveCSS("position", "relative");
+  }
+});
+
 test("the headline is not cut off", async ({ page }) => {
   for (const width of [320, 375, 820, 821, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
