@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { site } from "@/content";
 import { Lockup } from "./Lockup";
+import { Tagline } from "./Tagline";
 import styles from "./Header.module.css";
 
 /** top: hero button on screen. cta: header carries the button. end: contact section reached. */
@@ -41,8 +42,9 @@ export function Header() {
     <header className={styles.header} data-state={state}>
       <div className={`wrap ${styles.row}`}>
         <a href="#top" className={styles.home}>
-          <Lockup className={styles.logo} />
+          <Lockup onIce className={styles.logo} />
         </a>
+        <Tagline className={styles.tagline} />
         <div className={styles.swap}>
           <p className={styles.status}>{site.status}</p>
           <a className={`button ${styles.contact}`} href="#contact">

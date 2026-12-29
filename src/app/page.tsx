@@ -1,10 +1,10 @@
 import { ContourLines } from "@/components/ContourLines";
-import { CopyEmail } from "@/components/CopyEmail";
 import { Header } from "@/components/Header";
 import { HeroMark } from "@/components/HeroMark";
 import { Lockup } from "@/components/Lockup";
 import { NoBreak } from "@/components/NoBreak";
 import { Reveal } from "@/components/Reveal";
+import { Tagline } from "@/components/Tagline";
 import { contact, hero, services, site, statement } from "@/content";
 import styles from "./page.module.css";
 
@@ -13,28 +13,32 @@ export default function Home() {
     <>
       <Header />
       <main id="top" className={styles.main}>
-        <section className={`panel ${styles.hero}`}>
-          <div className={`wrap ${styles.heroGrid}`}>
-            <div className={styles.say}>
-              <h1 className={styles.headline}>
-                {hero.headline.map((line) => (
-                  <span key={line}>
-                    <span>{line} </span>
-                  </span>
-                ))}
-              </h1>
-              <p className={styles.intro}>
-                <NoBreak>{hero.intro}</NoBreak>
-              </p>
-              <a id="hero-cta" className={`button ${styles.cta}`} href="#contact">
-                {site.contactLabel}
-              </a>
-            </div>
+        <section className={`band ${styles.hero}`}>
+          <div className={styles.say}>
+            <h1 className={styles.headline}>
+              {hero.headline.map((line) => (
+                <span key={line}>
+                  <span>{line} </span>
+                </span>
+              ))}
+            </h1>
+            <p className={styles.subhead}>
+              {hero.subhead.map(({ text, stress }) => (stress ? <em key={text}>{text}</em> : text))}
+            </p>
+            <p className={styles.intro}>
+              <NoBreak>{hero.intro}</NoBreak>
+            </p>
+            <a id="hero-cta" className={`button ${styles.cta}`} href="#contact">
+              {site.contactLabel}
+            </a>
+          </div>
+          <div className={styles.tile}>
             <HeroMark className={styles.mark} />
+            <Tagline className={styles.heroTagline} />
           </div>
         </section>
 
-        <section className={`panel ${styles.statement}`}>
+        <section className={`band ${styles.statement}`}>
           <ContourLines className={styles.lines} />
           <div className="wrap">
             <Reveal className={styles.claim}>
@@ -43,7 +47,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={`panel ${styles.services}`}>
+        <section className={`band ${styles.services}`}>
           <div className="wrap">
             <Reveal as="h2" className={styles.heading}>
               {services.heading}
@@ -67,7 +71,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="contact" className={`panel ${styles.contact}`}>
+        <section id="contact" className={`band ${styles.contact}`}>
           <ContourLines className={styles.lines} />
           <div className="wrap">
             <Reveal as="h2" className={styles.heading}>
@@ -76,16 +80,20 @@ export default function Home() {
             <Reveal className={styles.contactIntro}>
               <NoBreak>{contact.intro}</NoBreak>
             </Reveal>
-            <CopyEmail email={contact.email} subject={contact.subject} />
-            <footer className={styles.footer}>
-              <Lockup reversed className={styles.footerLogo} />
-              <p>
-                <NoBreak>{site.tagline}</NoBreak>
-              </p>
-            </footer>
+            <a
+              className={`button ${styles.email}`}
+              href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.subject)}`}
+            >
+              {contact.emailLabel}
+            </a>
           </div>
         </section>
       </main>
+      <footer className={`wrap ${styles.footer}`}>
+        <Lockup className={styles.footerLogo} />
+        <Tagline />
+        <p>{site.status}</p>
+      </footer>
     </>
   );
 }

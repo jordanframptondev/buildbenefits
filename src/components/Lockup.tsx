@@ -1,18 +1,15 @@
-import { LOCKUP, MARK } from "./logo-paths";
+import { LOCKUPS } from "./logo-paths";
 
-/** Symbol beside the name. `reversed` is for dark backgrounds. */
-export function Lockup({ reversed = false, className }: { reversed?: boolean; className?: string }) {
-  const main = reversed ? "var(--white)" : "var(--ink)";
+/** Symbol beside the name. `onIce` is for icy blue backgrounds, where the tile and BENEFITS would vanish. */
+export function Lockup({ onIce = false, className }: { onIce?: boolean; className?: string }) {
+  const { viewBox, paths } = onIce ? LOCKUPS.ice : LOCKUPS.color;
   return (
-    <svg
-      className={className}
-      viewBox={`0 0 ${LOCKUP.width} ${LOCKUP.height}`}
-      role="img"
-      aria-label="Build Benefits"
-    >
-      <path fill={main} d={MARK.front} />
-      <path fill="var(--aqua)" d={MARK.back} />
-      <path fill={main} d={LOCKUP.name} />
+    <svg className={className} viewBox={viewBox} role="img" aria-label="Build Benefits">
+      {"tile" in paths && <path fill="var(--ice)" d={paths.tile} />}
+      <path fill="var(--white)" d={paths.front} />
+      <path fill="var(--slate)" d={paths.back} />
+      <path fill="var(--ink)" d={paths.build} />
+      <path fill={onIce ? "var(--ink)" : "var(--ice)"} d={paths.benefits} />
     </svg>
   );
 }

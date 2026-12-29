@@ -1,17 +1,14 @@
 /* Brand tokens. The /brand page documents these. */
 :root {
-  --ink: #0e2342;
-  --aqua: #6fbfcb;
-  --aqua-light: #8ccdd6;
-  --aqua-deep: #1c6f80;
-  --slate: #52627a;
-  --pale: #eef4f7;
+  --ink: #0f1f4b;
+  --ice: #b5d8df;
+  --charcoal: #2d3748;
+  --slate: #64748b;
+  --pale: #f0f8f9;
   --white: #ffffff;
 
-  --line: #d3dee6; /* hairlines on Pale and White */
-  --ink-raised: #1d3658; /* hover on Ink */
-  --ink-line: #2c4c78; /* contour lines on Ink */
-  --ink-text: #c5d3e2; /* secondary text on Ink */
+  --line: #cfe0e5; /* hairlines on Pale and White */
+  --ink-line: #34457a; /* contour lines on Ink */
 
   --gutter: clamp(10px, 1.2vw, 18px);
   --radius: clamp(24px, 2.8vw, 44px);
@@ -41,7 +38,7 @@ body {
   margin: 0;
   background: var(--white);
   color: var(--ink);
-  font-family: var(--font-albert), sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 18px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -72,7 +69,7 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid var(--aqua-deep);
+  outline: 3px solid var(--charcoal);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -80,6 +77,10 @@ button {
 .wrap {
   width: min(1240px, 100% - 48px);
   margin-inline: auto;
+}
+.band {
+  position: relative;
+  overflow: hidden;
 }
 .panel {
   position: relative;
@@ -103,7 +104,7 @@ button {
   transition: background-color 0.3s;
 }
 .button:hover {
-  background: var(--aqua-deep);
+  background: var(--charcoal);
 }
 
 /* Only hide content that a script is going to reveal. If the script never arrives, show it anyway. */
@@ -128,6 +129,7 @@ button {
   }
 }
 @media print {
+  .band,
   .panel {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;

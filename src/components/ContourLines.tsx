@@ -50,7 +50,7 @@ export function ContourLines({ className }: { className?: string }) {
   }, []);
 
   return (
-    <svg ref={ref} className={className} viewBox="-9 -8 28 28" aria-hidden="true" data-contour>
+    <svg ref={ref} className={className} viewBox="-10.2 -8 28 28" aria-hidden="true" data-contour>
       {Array.from({ length: LINES }, (_, i) => (
         <path key={i} d={line(i, 0.5)} />
       ))}

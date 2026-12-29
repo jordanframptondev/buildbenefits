@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans } from "next/font/google";
+import { Montserrat } from "next/font/google";
+import { COLORS } from "@/brand-colors";
 import { site } from "@/content";
 import "./globals.css";
 
-const albert = Albert_Sans({ subsets: ["latin"], variable: "--font-albert" });
+const montserrat = Montserrat({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-montserrat" });
 
 // Set NEXT_PUBLIC_SITE_URL once there is a domain, so link previews use full addresses.
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -21,11 +22,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: COLORS.ice };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={albert.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={montserrat.variable} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

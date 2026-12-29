@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const EMAIL = "tamiheber@gmail.com";
+const emailButton = (page: Page) => page.getByRole("link", { name: "Email Build Benefits" });
 const header = (page: Page) => page.getByRole("banner");
 const headerContact = (page: Page) => header(page).getByRole("link", { name: "Contact" });
 const jumpTo = (page: Page, y: number) =>
@@ -50,39 +51,24 @@ test("the hero Contact button scrolls to the contact section", async ({ page }) 
   await page.locator("#hero-cta").click();
   await expect(heading).toBeInViewport();
   await expect(heading).toHaveCSS("opacity", "1");
-  await expect(page.getByRole("link", { name: EMAIL })).toBeInViewport();
+  await expect(emailButton(page)).toBeInViewport();
 });
 
-test("the email link opens a new message with a subject", async ({ page }) => {
+test("the email button opens a new message, and the address is not printed on the page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: EMAIL })).toHaveAttribute(
-    "href",
-    `mailto:${EMAIL}?subject=Build%20Benefits%20inquiry`,
-  );
+  await expect(emailButton(page)).toHaveAttribute("href", `mailto:${EMAIL}?subject=Build%20Benefits%20inquiry`);
+  await expect(page.locator("body")).not.toContainText(EMAIL);
 });
 
-test("the copy icon copies the address and says so", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
-  await page.getByRole("button", { name: "Copy email address" }).click();
-  await expect(page.getByRole("status")).toHaveText("Email address copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
-  await expect(page.getByRole("status")).toBeEmpty();
-});
-
-test("a blocked clipboard is explained", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: () => Promise.reject(new Error("blocked")) },
-    });
-  });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Copy email address" }).click();
-  await expect(page.getByRole("status")).toHaveText(
-    "Copying is blocked in this browser. Select the address to copy it.",
-  );
-  await page.waitForTimeout(3500);
-  await expect(page.getByRole("status")).not.toBeEmpty();
+test("the headline is not cut off", async ({ page }) => {
+  for (const width of [320, 375, 820, 821, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const fits = await page.getByRole("heading", { level: 1 }).evaluate((h1) =>
+      [...h1.children].every((line) => line.scrollWidth <= line.clientWidth),
+    );
+    expect(fits, `${width}px`).toBe(true);
+  }
 });
 
 test("landing directly on #contact shows the section clear of the header", async ({ page }) => {
@@ -108,13 +94,9 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    const email = (await page.getByRole("link", { name: EMAIL }).boundingBox())!;
-    const copy = (await page.getByRole("button", { name: "Copy email address" }).boundingBox())!;
-    expect(copy.x).toBeGreaterThanOrEqual(email.x + email.width);
+    const button = (await emailButton(page).boundingBox())!;
     const column = (await page.locator("#contact .wrap").boundingBox())!;
-    expect(copy.x + copy.width).toBeLessThanOrEqual(column.x + column.width);
-    // Side by side, not wrapped.
-    expect(Math.abs(copy.y + copy.height / 2 - (email.y + email.height / 2))).toBeLessThan(12);
+    expect(button.x + button.width).toBeLessThanOrEqual(column.x + column.width);
   });
 }
 
@@ -134,7 +116,7 @@ test("text still appears if the scripts fail to load", async ({ page }) => {
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-  test("all copy and the email link are visible", async ({ page }) => {
+  test("all copy and the email button are visible", async ({ page }) => {
     await page.goto("/");
     for (const heading of await page.getByRole("heading").all()) {
       await expect(heading).toHaveCSS("opacity", "1");
@@ -142,7 +124,7 @@ test.describe("without JavaScript", () => {
     for (const item of await page.locator("[data-reveal]").all()) {
       await expect(item).toHaveCSS("opacity", "1");
     }
-    await expect(page.getByRole("link", { name: EMAIL })).toBeVisible();
+    await expect(emailButton(page)).toBeVisible();
   });
 });
 
