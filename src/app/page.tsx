@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { BusinessDetails } from "@/components/BusinessDetails";
 import { ContourLines } from "@/components/ContourLines";
 import { ContactDialog } from "@/components/ContactDialog";
 import { Header } from "@/components/Header";
@@ -10,9 +12,12 @@ import { contact, services, site, statement } from "@/content";
 import { mailto, opensContact } from "@/lib/contact";
 import styles from "./page.module.css";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <>
+      <BusinessDetails />
       <Header />
       <main id="top" className={styles.main}>
         <Hero />

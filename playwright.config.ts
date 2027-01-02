@@ -12,6 +12,7 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm start -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,
+    env: { NEXT_PUBLIC_SITE_URL: "https://site.example" }, // Expected by tests/search.spec.ts.
     timeout: 180_000,
     reuseExistingServer: false,
   },

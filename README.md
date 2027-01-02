@@ -17,4 +17,4 @@ Then open http://localhost:3000.
 | Run the tests | `npm test` (needs Google Chrome) |
 | Check code style | `npm run lint` |
 
-Before launch, set `NEXT_PUBLIC_SITE_URL` to the site's address when the site is built (see `.env.example`). Without it, the picture in link previews won't load.
+Before launch, set `NEXT_PUBLIC_SITE_URL` to the site's address (see `.env.example`), then build the site again. Search engines and link previews use it. Without it, the site uses its main address on Vercel.
