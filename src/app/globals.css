@@ -10,7 +10,7 @@
   --line: #cfe0e5; /* hairlines on Pale and White */
   --ink-line: #34457a; /* contour lines on Ink */
 
-  --header: 96px;
+  --header: 148px;
   --header-slim: 72px;
   --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
   --lift: translate 0.35s var(--ease), box-shadow 0.35s var(--ease);
@@ -71,6 +71,10 @@ button {
   outline: 3px solid var(--charcoal);
   outline-offset: 4px;
   border-radius: 4px;
+}
+/* A section that a link scrolled to takes focus, but isn't something to press. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 .wrap {

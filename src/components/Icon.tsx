@@ -3,6 +3,7 @@ const PATHS = {
   copy: "M8.5 8.5H20.5V20.5H8.5ZM15.5 8.5V3.5H3.5V15.5H8.5",
   check: "M4.5 12.5L9.5 17.5L19.5 7",
   close: "M5 5L19 19M19 5L5 19",
+  send: "M21 3L14.5 21L10.5 13.5L3 9.5ZM21 3L10.5 13.5",
 };
 
 /** Small line icons, with square ends like the logo's letters. */
