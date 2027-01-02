@@ -1,12 +1,13 @@
 import { ContourLines } from "@/components/ContourLines";
-import { EmailButton } from "@/components/EmailButton";
+import { ContactDialog } from "@/components/ContactDialog";
 import { Header } from "@/components/Header";
-import { HeroMark } from "@/components/HeroMark";
+import { Hero } from "@/components/Hero";
 import { Lockup } from "@/components/Lockup";
 import { NoBreak } from "@/components/NoBreak";
 import { Reveal } from "@/components/Reveal";
 import { Tagline } from "@/components/Tagline";
-import { contact, hero, services, site, statement } from "@/content";
+import { contact, services, site, statement } from "@/content";
+import { mailto, opensContact } from "@/lib/contact";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -14,37 +15,16 @@ export default function Home() {
     <>
       <Header />
       <main id="top" className={styles.main}>
-        <section className={`band ${styles.hero}`}>
-          <div className={styles.say}>
-            <h1 className={styles.headline}>
-              {hero.headline.map((line) => (
-                <span key={line}>
-                  <span>{line} </span>
-                </span>
-              ))}
-            </h1>
-            <p className={styles.subhead}>
-              {hero.subhead.map(({ text, stress }) => (stress ? <em key={text}>{text}</em> : text))}
-            </p>
-            <p className={styles.intro}>
-              <NoBreak>{hero.intro}</NoBreak>
-            </p>
-            <a id="hero-cta" className={`button ${styles.cta}`} href="#contact">
-              {site.contactLabel}
-            </a>
-          </div>
-          <div className={styles.tile}>
-            <HeroMark className={styles.mark} />
-            <Tagline className={styles.heroTagline} />
-          </div>
-        </section>
+        <Hero />
 
         <section className={`band ${styles.statement}`}>
           <ContourLines className={styles.lines} />
           <div className="wrap">
-            <Reveal className={styles.claim}>
-              <NoBreak>{statement}</NoBreak>
-            </Reveal>
+            {statement.map((paragraph) => (
+              <Reveal key={paragraph} className={styles.claim}>
+                <NoBreak>{paragraph}</NoBreak>
+              </Reveal>
+            ))}
           </div>
         </section>
 
@@ -72,8 +52,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="contact" className={`band ${styles.contact}`}>
-          <ContourLines className={styles.lines} />
+        <section id="contact" className={styles.contact}>
+          <div className={styles.texture}>
+            <ContourLines className={styles.lines} />
+          </div>
           <div className="wrap">
             <Reveal as="h2" className={styles.heading}>
               {contact.heading}
@@ -81,7 +63,9 @@ export default function Home() {
             <Reveal className={styles.contactIntro}>
               <NoBreak>{contact.intro}</NoBreak>
             </Reveal>
-            <EmailButton className={styles.email} />
+            <a className={`button ${styles.start}`} href={mailto} {...opensContact}>
+              {contact.startLabel}
+            </a>
           </div>
         </section>
       </main>
@@ -90,6 +74,7 @@ export default function Home() {
         <Tagline />
         <p>{site.status}</p>
       </footer>
+      <ContactDialog />
     </>
   );
 }

@@ -1,24 +1,25 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const EMAIL = "tamiheber@gmail.com";
-const emailButton = (page: Page) => page.getByRole("link", { name: "Email Build Benefits" });
+const startButton = (page: Page) => page.locator("#contact").getByRole("link", { name: "Start a conversation" });
 const header = (page: Page) => page.getByRole("banner");
 const headerContact = (page: Page) => header(page).getByRole("link", { name: "Contact" });
+const PAST_HERO = 1500; // The hero is longest on phones.
 const jumpTo = (page: Page, y: number) =>
   page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
 
-test("header picks up the Contact button after the hero and drops it at the contact section", async ({ page }) => {
+test("header picks up the Contact button after the hero and keeps it to the end of the page", async ({ page }) => {
   await page.goto("/");
   await expect(header(page)).toHaveAttribute("data-state", "top");
   await expect(headerContact(page)).toBeHidden();
 
-  await jumpTo(page, 1000);
+  await jumpTo(page, PAST_HERO);
   await expect(header(page)).toHaveAttribute("data-state", "cta");
   await expect(headerContact(page)).toBeVisible();
 
   await jumpTo(page, 100_000);
-  await expect(header(page)).toHaveAttribute("data-state", "end");
-  await expect(headerContact(page)).toBeHidden();
+  await expect(header(page)).toHaveAttribute("data-state", "cta");
+  await expect(headerContact(page)).toBeVisible();
 });
 
 for (const width of [375, 1280]) {
@@ -28,7 +29,8 @@ for (const width of [375, 1280]) {
     await expect(page.locator('[data-reveal="waiting"]').first()).toBeAttached();
     const changes = await page.evaluate(async () => {
       const bar = document.querySelector("header")!;
-      const entrance = document.getAnimations().filter((a) => a.playState === "running");
+      // Scroll-linked animations never finish, so wait only for the timed ones.
+      const entrance = document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline);
       await Promise.all(entrance.map((a) => a.finished));
       const end = document.getElementById("hero-cta")!.getBoundingClientRect().bottom;
       const seen = [bar.dataset.state];
@@ -44,38 +46,59 @@ for (const width of [375, 1280]) {
   });
 }
 
-test("the hero Contact button scrolls to the contact section", async ({ page }) => {
+test("every contact button opens the same pop-up, without scrolling or changing the address", async ({ page }) => {
   await page.goto("/");
-  const heading = page.getByRole("heading", { name: "Tell us about your plan" });
-  await expect(heading).toHaveCSS("opacity", "0");
-  await page.locator("#hero-cta").click();
-  await expect(heading).toBeInViewport();
-  await expect(heading).toHaveCSS("opacity", "1");
-  await expect(emailButton(page)).toBeInViewport();
+  const buttons: [Locator, number][] = [
+    [page.locator("#hero-cta"), 0],
+    [headerContact(page), PAST_HERO],
+    [startButton(page), 100_000],
+  ];
+  for (const [button, y] of buttons) {
+    await jumpTo(page, y);
+    await expect(button).toBeVisible();
+    const before = await page.evaluate(() => scrollY);
+    await button.click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await expect(dialog(page).getByRole("heading")).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    expect(await page.evaluate(() => location.pathname + location.hash)).toBe("/");
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+  }
+});
+
+test("the logo scrolls to the top without changing the address", async ({ page }) => {
+  await page.goto("/#contact");
+  await header(page).getByRole("link", { name: "Build Benefits" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  expect(await page.evaluate(() => location.pathname + location.hash)).toBe("/");
+  await expect(page.locator("#top")).toBeFocused();
+  await expect(page.locator("#top")).toHaveCSS("outline-style", "none");
 });
 
 test("the address is not printed on the page, and the button is an email link without scripts", async ({ page }) => {
   await page.goto("/");
-  await expect(emailButton(page)).toHaveAttribute("href", `mailto:${EMAIL}?subject=Build%20Benefits%20inquiry`);
+  await expect(startButton(page)).toHaveAttribute("href", `mailto:${EMAIL}?subject=Build%20Benefits%20inquiry`);
   await expect(page.locator("body")).not.toContainText(EMAIL);
 });
 
-const dialog = (page: Page) => page.getByRole("dialog", { name: "Send us an email" });
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Let’s start a conversation" });
 const copyButton = (page: Page) => dialog(page).getByRole("button", { name: "Copy email address" });
 
-test("the email button opens a box where the address can be copied", async ({ page, context }) => {
+test("the pop-up is where the address can be copied", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await emailButton(page).click();
+  await startButton(page).click();
   await expect(dialog(page)).toContainText(EMAIL);
-  await expect(dialog(page).getByRole("link", { name: "Open email app" })).toHaveAttribute("href", /^mailto:/);
+  await expect(dialog(page).getByRole("link", { name: "Use my default email app" })).toHaveAttribute("href", /^mailto:/);
   await copyButton(page).click();
   await expect(dialog(page).getByRole("status")).toHaveText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
   await expect(dialog(page).getByRole("status")).toBeEmpty();
 });
 
-test("the email box closes with the X, Escape or a click outside, and can be opened again", async ({ page }) => {
+test("the pop-up closes with the X, Escape or a click outside, and can be opened again", async ({ page }) => {
   await page.goto("/");
   const closers = [
     () => dialog(page).getByRole("button", { name: "Close" }).click(),
@@ -83,17 +106,17 @@ test("the email box closes with the X, Escape or a click outside, and can be ope
     () => page.mouse.click(5, 300),
   ];
   for (const close of closers) {
-    await emailButton(page).click();
+    await startButton(page).click();
     await expect(dialog(page)).toBeVisible();
     await close();
     await expect(dialog(page)).toBeHidden();
-    await expect(emailButton(page)).toBeFocused();
+    await expect(startButton(page)).toBeFocused();
   }
 });
 
-test("dragging to select the address does not close the email box", async ({ page }) => {
+test("dragging to select the address does not close the pop-up", async ({ page }) => {
   await page.goto("/");
-  await emailButton(page).click();
+  await startButton(page).click();
   await dialog(page).getByText(EMAIL).hover();
   await page.mouse.down();
   await page.mouse.move(5, 300);
@@ -108,21 +131,26 @@ test("a blocked clipboard is explained", async ({ page }) => {
     });
   });
   await page.goto("/");
-  await emailButton(page).click();
+  await startButton(page).click();
   await copyButton(page).click();
   await expect(dialog(page).getByRole("status")).toContainText("Copying is blocked in this browser");
 });
 
-test("the email box fits narrow phones", async ({ page }) => {
+test("the pop-up fits narrow phones and keeps its size after copying", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/");
-    await emailButton(page).click();
+    await startButton(page).click();
     const box = (await dialog(page).boundingBox())!;
     const address = (await dialog(page).getByText(EMAIL).boundingBox())!;
     const icon = (await copyButton(page).boundingBox())!;
     expect(address.x + address.width, `${width}px`).toBeLessThanOrEqual(icon.x);
     expect(icon.x + icon.width, `${width}px`).toBeLessThanOrEqual(box.x + box.width - 20);
+    await copyButton(page).click();
+    await expect(dialog(page).getByRole("status")).toHaveText("Copied");
+    expect((await dialog(page).boundingBox())!.height, `${width}px`).toBe(box.height);
   }
 });
 
@@ -130,7 +158,7 @@ test("the header's Contact button stays inside the margin on phones", async ({ p
   for (const width of [320, 360, 375]) {
     await page.setViewportSize({ width, height: 700 });
     await page.goto("/");
-    await jumpTo(page, 1000);
+    await jumpTo(page, PAST_HERO);
     await expect(header(page)).toHaveAttribute("data-state", "cta");
     // The logo is still shrinking when the button arrives, so wait for the header to settle.
     const rightEdge = () => headerContact(page).evaluate((a) => a.getBoundingClientRect().right);
@@ -140,14 +168,66 @@ test("the header's Contact button stays inside the margin on phones", async ({ p
 
 test("buttons stay navy and lift under the pointer", async ({ page }) => {
   await page.goto("/");
-  await jumpTo(page, 1000);
+  await jumpTo(page, PAST_HERO);
   await expect(header(page)).toHaveAttribute("data-state", "cta");
   await expect(header(page)).toHaveCSS("height", "72px"); // It moves until the header has shrunk.
   await headerContact(page).hover();
   await expect(headerContact(page)).toHaveCSS("translate", "0px -3px");
-  await emailButton(page).hover();
-  await expect(emailButton(page)).toHaveCSS("translate", "0px -3px");
-  await expect(emailButton(page)).toHaveCSS("background-color", "rgb(15, 31, 75)");
+  await startButton(page).hover();
+  await expect(startButton(page)).toHaveCSS("translate", "0px -3px");
+  await expect(startButton(page)).toHaveCSS("background-color", "rgb(15, 31, 75)");
+});
+
+test("the full logo with its tagline shows at the top, then the short one once the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const home = header(page).getByRole("link", { name: "Build Benefits" });
+  const [full, short] = [home.locator("img"), home.locator("svg")];
+  await expect(full).toHaveCSS("opacity", "1");
+  await expect(short).toHaveCSS("opacity", "0");
+  expect(await full.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  await jumpTo(page, 200);
+  await expect(header(page)).toHaveCSS("height", "72px");
+  await expect(full).toHaveCSS("opacity", "0");
+  await expect(short).toHaveCSS("opacity", "1");
+});
+
+test("the headline fills the page width on wide screens, in two lines", async ({ page }) => {
+  for (const width of [821, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const { share, lines } = await page.getByRole("heading", { level: 1 }).evaluate((h1) => {
+      const words = [...h1.querySelectorAll(":scope > span")].map((s) => s.getBoundingClientRect());
+      const right = Math.max(...words.map((w) => w.right));
+      return { share: (right - h1.getBoundingClientRect().left) / h1.clientWidth, lines: new Set(words.map((w) => w.top)).size };
+    });
+    expect(share, `${width}px`).toBeGreaterThan(0.95);
+    expect(share, `${width}px`).toBeLessThanOrEqual(1);
+    expect(lines, `${width}px`).toBe(2);
+  }
+});
+
+test("each section starts in the color the last one ended in", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    // Only the backgrounds should be compared, and the decorative lines cross from one section into the next.
+    await page.addStyleTag({ content: "[data-contour] { display: none !important; }" });
+    const edges = await page.locator("main > *").evaluateAll((all) => all.map((el) => el.getBoundingClientRect().bottom));
+    for (const edge of edges) {
+      const strip = await page.screenshot({ fullPage: true, clip: { x: 4, y: Math.round(edge) - 3, width: 1, height: 6 } });
+      const jump = await page.evaluate(async (data) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        const context = new OffscreenCanvas(1, image.height).getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const at = (y: number) => context.getImageData(0, y, 1, 1).data;
+        return Math.max(...[0, 1, 2].map((i) => Math.abs(at(0)[i] - at(image.height - 1)[i])));
+      }, strip.toString("base64"));
+      expect(jump, `${width}px wide, at ${Math.round(edge)}px`).toBeLessThan(8);
+    }
+  }
 });
 
 test("text sits above the decorative lines", async ({ page }) => {
@@ -161,19 +241,16 @@ test("the headline is not cut off", async ({ page }) => {
   for (const width of [320, 375, 820, 821, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    const fits = await page.getByRole("heading", { level: 1 }).evaluate((h1) =>
-      [...h1.children].every((line) => line.scrollWidth <= line.clientWidth),
-    );
+    const fits = await page.getByRole("heading", { level: 1 }).evaluate((h1) => h1.scrollWidth <= h1.clientWidth);
     expect(fits, `${width}px`).toBe(true);
   }
 });
 
-test("on phones the banner shows the logo once, with the tagline on two lines", async ({ page }) => {
+test("on phones the tagline sits under the header on two lines", async ({ page }) => {
   for (const width of [320, 375, 430, 768]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const main = page.getByRole("main");
-    await expect(main.locator("section").first().locator("svg:not([data-icon])")).toBeHidden();
     const tagline = main.getByText("Self administered health plans");
     await expect(tagline).toBeVisible();
     const lines = await tagline.evaluate((p) => p.clientHeight / parseFloat(getComputedStyle(p).lineHeight));
@@ -185,7 +262,7 @@ test("landing directly on #contact shows the section clear of the header", async
   await page.setViewportSize({ width: 375, height: 700 });
   await page.goto("/#contact");
   const heading = page.getByRole("heading", { name: "Tell us about your plan" });
-  await expect(header(page)).toHaveAttribute("data-state", "end");
+  await expect(header(page)).toHaveAttribute("data-state", "cta");
   await expect(heading).toBeInViewport();
   const bar = (await header(page).boundingBox())!;
   expect((await heading.boundingBox())!.y).toBeGreaterThan(bar.y + bar.height);
@@ -204,7 +281,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    const button = (await emailButton(page).boundingBox())!;
+    const button = (await startButton(page).boundingBox())!;
     const column = (await page.locator("#contact .wrap").boundingBox())!;
     expect(button.x + button.width).toBeLessThanOrEqual(column.x + column.width);
   });
@@ -226,7 +303,7 @@ test("text still appears if the scripts fail to load", async ({ page }) => {
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-  test("all copy and the email button are visible", async ({ page }) => {
+  test("all copy and the contact button are visible", async ({ page }) => {
     await page.goto("/");
     for (const heading of await page.getByRole("heading").all()) {
       await expect(heading).toHaveCSS("opacity", "1");
@@ -234,7 +311,7 @@ test.describe("without JavaScript", () => {
     for (const item of await page.locator("[data-reveal]").all()) {
       await expect(item).toHaveCSS("opacity", "1");
     }
-    await expect(emailButton(page)).toBeVisible();
+    await expect(startButton(page)).toBeVisible();
   });
 });
 

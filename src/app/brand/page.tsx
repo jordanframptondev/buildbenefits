@@ -24,7 +24,7 @@ const versions = [
 ];
 const colors = [
   { name: "Navy", hex: COLORS.ink, use: "Headlines, buttons and the darkest bands", dark: true },
-  { name: "Icy blue", hex: COLORS.ice, use: "The banner, bands and the logo tile. Never text on white", dark: false },
+  { name: "Icy blue", hex: COLORS.ice, use: "Bands and the logo tile. Never text on white", dark: false },
   { name: "Charcoal", hex: COLORS.charcoal, use: "Reading text", dark: true },
   { name: "Slate", hex: COLORS.slate, use: "The back B and small labels on white", dark: true },
   { name: "Pale", hex: COLORS.pale, use: "Light bands", dark: false },
@@ -46,7 +46,7 @@ const donts = [
 ];
 const voice = [
   { say: "You pay the claims, but you can’t see where the waste is.", not: "Many organizations experience suboptimal cost visibility." },
-  { say: "We train your people to adjudicate claims in-house.", not: "We empower teams with best-in-class solutions." },
+  { say: "We customize plan documents and build around your people.", not: "We empower teams with tailored solutions." },
   { say: "We recommend where to reduce premiums.", not: "We’ll cut your premiums by 30%." },
 ];
 const terms = [
@@ -195,18 +195,18 @@ export default function Brand() {
             </div>
             <div>
               <dt>Statement. Semibold</dt>
-              <dd className={styles.statement}>You don’t have to work it out alone.</dd>
+              <dd className={styles.statement}>The plan design, operating systems, plan documents and claims data become yours.</dd>
             </div>
             <div>
               <dt>Reading text. Regular, 18 pixels</dt>
               <dd>
-                We set up the operation and train your people to adjudicate claims in-house. Keep lines under about 70
-                characters.
+                We customize plan documents and build around your people, allowing you to attract top talent. Keep lines
+                under about 70 characters.
               </dd>
             </div>
             <div>
               <dt>Label. Semibold, Slate</dt>
-              <dd className={styles.label}>How we help</dd>
+              <dd className={styles.label}>Status quo</dd>
             </div>
           </dl>
         </div>
@@ -251,8 +251,8 @@ export default function Brand() {
         <div className="wrap">
           <h2>Voice</h2>
           <p className={styles.lead}>
-            Talk to the employer as “you”. Name the problem they have, then say how we help. Be exact, and never promise
-            savings.
+            Talk to the employer as “you”. Name the problem they have, then say how we help. Be exact. Say where a
+            savings figure comes from, and never promise anyone the same result.
           </p>
           <ul className={styles.voice}>
             {voice.map(({ say, not }) => (

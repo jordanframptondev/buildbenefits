@@ -127,7 +127,7 @@ const LAYOUTS = {
     words("close", CLOSE, 44, 612, 14, 327),
   ],
 };
-// The website sets the tagline as text, so its versions stop at the name.
+// The short versions the website draws itself. They stop at the name.
 const LOCKUPS = {
   color: [
     block("tile", 0, 0, 256, 256),

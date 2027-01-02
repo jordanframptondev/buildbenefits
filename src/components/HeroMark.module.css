@@ -3,11 +3,12 @@
   fill: none;
   stroke-width: 1.84;
 }
+/* Set --mark-front and --mark-back to recolor it. */
 .front {
-  stroke: var(--white);
+  stroke: var(--mark-front);
 }
 .back {
-  stroke: var(--slate);
+  stroke: var(--mark-back);
 }
 @media (prefers-reduced-motion: no-preference) {
   .front,
