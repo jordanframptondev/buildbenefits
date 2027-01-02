@@ -30,8 +30,12 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
-  scroll-padding-top: var(--header-slim);
+  scroll-padding-top: var(--header);
   -webkit-text-size-adjust: 100%;
+}
+/* The header only shrinks once the scripts run, so until then links must clear its full height. */
+html:has([data-slim="true"]) {
+  scroll-padding-top: var(--header-slim);
 }
 body {
   margin: 0;
