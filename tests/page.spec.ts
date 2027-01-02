@@ -77,6 +77,22 @@ test("the logo scrolls to the top without changing the address", async ({ page }
   await expect(page.locator("#top")).toHaveCSS("outline-style", "none");
 });
 
+test("the logo link stays inside the header once the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await jumpTo(page, PAST_HERO);
+  await expect.poll(async () => (await header(page).boundingBox())!.height).toBe(72);
+  const below = await page.evaluate(() => {
+    const logo = document.querySelector("header a")!;
+    const { left, width } = logo.getBoundingClientRect();
+    const bottom = document.querySelector("header")!.getBoundingClientRect().bottom;
+    return [1, 8, 16].filter((gap) => logo.contains(document.elementFromPoint(left + width / 2, bottom + gap)));
+  });
+  expect(below).toEqual([]);
+  const short = (await header(page).locator("a svg").first().boundingBox())!;
+  expect(Math.abs(short.y + short.height / 2 - 36)).toBeLessThan(1); // Still centered.
+});
+
 test("the address is not printed on the page, and the button is an email link without scripts", async ({ page }) => {
   await page.goto("/");
   await expect(startButton(page)).toHaveAttribute("href", `mailto:${EMAIL}?subject=Build%20Benefits%20inquiry`);
@@ -303,6 +319,23 @@ test("text still appears if the scripts fail to load", async ({ page }) => {
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
+  for (const width of [375, 821, 1280]) {
+    test(`#contact lands clear of the header at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 500 });
+      await page.goto("/#contact");
+      const heading = page.locator("#contact h2");
+      await expect(heading).toBeInViewport();
+      let last = NaN;
+      await expect.poll(async () => {
+        const { y } = (await heading.boundingBox())!;
+        const still = y === last;
+        last = y;
+        return still;
+      }, { intervals: [250] }).toBe(true); // Wait for the page to stop moving.
+      const bar = (await header(page).boundingBox())!;
+      expect(last).toBeGreaterThan(bar.y + bar.height);
+    });
+  }
   test("all copy and the contact button are visible", async ({ page }) => {
     await page.goto("/");
     for (const heading of await page.getByRole("heading").all()) {

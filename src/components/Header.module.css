@@ -23,7 +23,9 @@
 }
 .home {
   display: grid;
+  align-content: center;
   align-items: center;
+  max-height: 100%;
 }
 .home > * {
   grid-area: 1 / 1;
@@ -66,11 +68,11 @@
 .header[data-slim="true"]::after {
   opacity: 1;
 }
+/* Still taller than the slim header, so it must not catch clicks meant for the page below. */
 .header[data-slim="true"] .full {
   opacity: 0;
-}
-.header[data-slim="true"] .full {
   scale: 0.5;
+  pointer-events: none;
 }
 .header[data-slim="true"] .row {
   height: var(--header-slim);
